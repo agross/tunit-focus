@@ -1,0 +1,103 @@
+namespace TUnitFocus;
+
+public class DependencyOfEverything
+{
+  public static int NumberOfCalls;
+
+  [Test]
+  public void RunsBecauseFocused()
+  {
+    NumberOfCalls++;
+  }
+}
+
+[DependsOn<DependencyOfEverything>]
+[Focus]
+public class ClassFocusWithClassDependency
+{
+  [Test]
+  public async Task RunsAfterDep()
+  {
+    await Assert.That(DependencyOfEverything.NumberOfCalls).IsGreaterThan(0);
+  }
+}
+
+[Focus]
+public class ClassFocusWithMethodDependency
+{
+  [Test]
+  [DependsOn<DependencyOfEverything>]
+  public async Task RunsAfterDep()
+  {
+    await Assert.That(DependencyOfEverything.NumberOfCalls).IsGreaterThan(0);
+  }
+}
+
+[DependsOn<DependencyOfEverything>]
+public class TestFocusWithClassDependency
+{
+  [Test]
+  [Focus]
+  public async Task RunsAfterDep()
+  {
+    await Assert.That(DependencyOfEverything.NumberOfCalls).IsGreaterThan(0);
+  }
+
+  [Test]
+  public void ShouldNotRun()
+  {
+    Assert.Fail("Not focused");
+  }
+}
+
+public class TestFocusWithMethodDependency
+{
+  [Test]
+  [Focus]
+  [DependsOn<DependencyOfEverything>]
+  public async Task RunsAfterDep()
+  {
+    await Assert.That(DependencyOfEverything.NumberOfCalls).IsGreaterThan(0);
+  }
+
+  [Test]
+  public void ShouldNotRun()
+  {
+    Assert.Fail("Not focused");
+  }
+}
+
+[DependsOn<DependencyOfEverything>]
+public class TransitiveUnfocused
+{
+  public static int NumberOfCalls;
+
+  [Test]
+  public async Task Runs()
+  {
+    NumberOfCalls++;
+    await Assert.That(DependencyOfEverything.NumberOfCalls).IsGreaterThan(0);
+  }
+}
+
+[Focus]
+[DependsOn<TransitiveUnfocused>]
+public class TransitiveFocused1
+{
+  [Test]
+  public async Task RunsAfterDeps()
+  {
+    await Assert.That(DependencyOfEverything.NumberOfCalls).IsGreaterThan(0);
+  }
+}
+
+[Focus]
+public class TransitiveFocused2
+{
+  [Test]
+  [DependsOn<TransitiveUnfocused>]
+  public async Task RunsAfterDeps()
+  {
+    await Assert.That(DependencyOfEverything.NumberOfCalls).IsGreaterThan(0);
+  }
+}
