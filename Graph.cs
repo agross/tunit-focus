@@ -1,5 +1,35 @@
 namespace TUnitFocus;
 
+[Focus]
+public class ClassFocusNoDeps
+{
+  public static int NumberOfCalls;
+
+  [Test]
+  public void ShouldRun()
+  {
+    NumberOfCalls++;
+  }
+}
+
+public class MethodFocusNoDeps
+{
+  public static int NumberOfCalls;
+
+  [Test]
+  [Focus]
+  public void ShouldRun()
+  {
+    NumberOfCalls++;
+  }
+
+  [Test]
+  public void ShouldNotRun()
+  {
+    NumberOfCalls++;
+  }
+}
+
 public class DependencyOfEverything
 {
     public static int NumberOfCalls;
